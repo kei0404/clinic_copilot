@@ -1,0 +1,55 @@
+{
+  "patient_id": "P001",
+  "name": "田中一郎",
+  "age": 68,
+  "sex": "male",
+  "insurance_type": "national_health",
+  "chief_complaint": "定期検診",
+  "personality_type": "anxiety_prone",
+  "allergies": [
+    { "substance": "ペニシリン系抗菌薬", "severity": "moderate", "reaction": "蕁麻疹", "recorded_date": "2019-03-10", "institution": "田中クリニック" }
+  ],
+  "prescriptions": [
+    { "drug": "アスピリン", "dose": "100mg", "frequency": "1日1回", "institution": "田中クリニック", "date": "2025-06-01" },
+    { "drug": "ワルファリン", "dose": "2mg", "frequency": "1日1回", "institution": "市立病院", "date": "2025-03-15" },
+    { "drug": "アムロジピン", "dose": "5mg", "frequency": "1日1回", "institution": "田中クリニック", "date": "2025-06-01" }
+  ],
+  "disease_history": [
+    { "disease": "高血圧", "icd10": "I10", "institution": "田中クリニック", "diagnosed": "2020-04-01", "status": "ongoing" },
+    { "disease": "糖尿病前状態", "icd10": "R73.0", "institution": "市立病院", "diagnosed": "2023-08-15", "status": "ongoing" },
+    { "disease": "消化性潰瘍", "icd10": "K27", "institution": "クリニックX", "diagnosed": "2024-02-10", "status": "resolved", "note": "Sentinel Red発火用データ" }
+  ],
+  "test_results": [
+    { "metric": "クレアチニン", "unit": "mg/dL", "value": 0.9, "institution": "田中クリニック", "date": "2023-06-01" },
+    { "metric": "クレアチニン", "unit": "mg/dL", "value": 1.0, "institution": "市立病院", "date": "2024-06-01" },
+    { "metric": "クレアチニン", "unit": "mg/dL", "value": 1.2, "institution": "中央診療所", "date": "2025-06-01" },
+    { "metric": "HbA1c", "unit": "%", "value": 6.7, "institution": "市立病院", "date": "2025-06-01" },
+    { "metric": "eGFR", "unit": "mL/min/1.73m²", "value": 68, "institution": "中央診療所", "date": "2025-06-01" },
+    { "metric": "収縮期血圧", "unit": "mmHg", "value": 148, "institution": "田中クリニック", "date": "2025-06-01" },
+    { "metric": "LDL-C", "unit": "mg/dL", "value": 142, "institution": "田中クリニック", "date": "2025-06-01" }
+  ],
+  "discharge_summary": {
+    "institution": "市立病院",
+    "date": "2024-11-15",
+    "clinical_intent": "高血圧管理継続（目標血圧130/80mmHg以下）、HbA1cモニタリング3ヶ月毎（目標6.5%以下）、腎機能経過観察（eGFR低下傾向のため6ヶ月毎検査）、消化性潰瘍治癒確認済み",
+    "follow_up_plan": "3ヶ月後に血液検査・尿検査実施。腎臓内科への紹介を検討。"
+  },
+  "sentinel_triggers": {
+    "ddi_risk": {
+      "drug_a": "アスピリン",
+      "drug_b": "ワルファリン",
+      "risk": "出血リスク増大",
+      "severity": "yellow",
+      "source": "市立病院処方記録, 2025年3月",
+      "note": "Sentinel Yellow発火用"
+    },
+    "contraindication": {
+      "drug": "NSAID（イブプロフェン等）",
+      "condition": "消化性潰瘍の既往歴",
+      "risk": "GI出血リスク",
+      "severity": "red",
+      "source": "クリニックX, 2024年",
+      "note": "Sentinel Red発火用 - Mock Prescribeボタンでトリガー"
+    }
+  }
+}
