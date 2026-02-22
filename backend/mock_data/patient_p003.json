@@ -1,0 +1,44 @@
+{
+  "patient_id": "P003",
+  "name": "鈴木太郎",
+  "age": 45,
+  "sex": "male",
+  "insurance_type": "national_health",
+  "chief_complaint": "腰痛・膝関節痛",
+  "personality_type": "action_oriented",
+  "allergies": [
+    { "substance": "スルファ剤", "severity": "severe", "reaction": "アナフィラキシー", "recorded_date": "2018-07-22", "institution": "鈴木医院" }
+  ],
+  "prescriptions": [
+    { "drug": "セレコキシブ", "dose": "100mg", "frequency": "1日2回", "institution": "鈴木医院", "date": "2025-06-05" },
+    { "drug": "ランソプラゾール", "dose": "15mg", "frequency": "1日1回", "institution": "鈴木医院", "date": "2025-06-05" }
+  ],
+  "disease_history": [
+    { "disease": "変形性膝関節症", "icd10": "M17", "institution": "鈴木医院", "diagnosed": "2023-11-10", "status": "ongoing" },
+    { "disease": "腰椎椎間板ヘルニア", "icd10": "M51.1", "institution": "整形外科クリニック", "diagnosed": "2022-05-20", "status": "ongoing" },
+    { "disease": "2型糖尿病", "icd10": "E11", "institution": "鈴木医院", "diagnosed": "2024-01-15", "status": "ongoing" }
+  ],
+  "test_results": [
+    { "metric": "収縮期血圧", "unit": "mmHg", "value": 125, "institution": "鈴木医院", "date": "2025-06-05" },
+    { "metric": "HbA1c", "unit": "%", "value": 7.2, "institution": "鈴木医院", "date": "2025-06-05" },
+    { "metric": "eGFR", "unit": "mL/min/1.73m²", "value": 85, "institution": "鈴木医院", "date": "2025-06-05" },
+    { "metric": "LDL-C", "unit": "mg/dL", "value": 155, "institution": "鈴木医院", "date": "2025-06-05" },
+    { "metric": "クレアチニン", "unit": "mg/dL", "value": 0.85, "institution": "鈴木医院", "date": "2025-06-05" }
+  ],
+  "discharge_summary": {
+    "institution": "整形外科クリニック",
+    "date": "2024-12-10",
+    "clinical_intent": "変形性膝関節症の疼痛管理、HbA1c改善（目標7.0%以下）、LDL-C管理（目標120mg/dL以下）",
+    "follow_up_plan": "3ヶ月後に血液検査。スタチン導入を検討。理学療法継続。"
+  },
+  "sentinel_triggers": {
+    "ddi_risk": {
+      "drug_a": "セレコキシブ",
+      "drug_b": "インスリン（将来処方予定）",
+      "risk": "血糖コントロールへの影響",
+      "severity": "yellow",
+      "source": "鈴木医院処方記録, 2025年6月",
+      "note": "Sentinel Yellow発火用"
+    }
+  }
+}

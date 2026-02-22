@@ -13,14 +13,14 @@ from typing import AsyncGenerator
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse, FileResponse
+from fastapi.responses import StreamingResponse, FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from pathlib import Path
 
 STATIC_DIR = Path(__file__).parent / "static"
 
-from agents.data_agent import load_patient
+from agents.data_agent import load_patient, load_patient_list
 from agents import reasoning_agent, communication_agent
 
 app = FastAPI(title="Airi Backend", version="2.0.0")
@@ -191,6 +191,69 @@ async def consent_check(req: ConsentRequest):
     return result
 
 
+# ── 患者リスト ────────────────────────────────────────────────
+@app.get("/api/patients")
+def get_patients():
+    """利用可能な全患者の基本情報リストを返す"""
+    return load_patient_list()
+
+
+# ── LLM サマリ ────────────────────────────────────────────────
+@app.get("/api/summary/{patient_id}")
+async def get_summary(patient_id: str):
+    """患者データをLLMに渡してサマリを生成して返す"""
+    from langchain_openai import ChatOpenAI
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_core.output_parsers import JsonOutputParser
+
+    try:
+        payload = load_patient(patient_id)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail=f"Patient {patient_id} not found")
+
+    system = """You are a clinical AI assistant. Analyze the patient data and return a concise clinical summary in the following JSON format.
+Respond in the same language as the patient data (Japanese if the data is in Japanese).
+
+{{
+  "patient_id": "P001",
+  "patient_name": "田中一郎",
+  "summary": "68歳男性。高血圧・糖尿病前状態・消化性潰瘍（治癒）の既往。血圧148mmHgと目標値超過、HbA1c 6.7%で境界域。クレアチニン上昇傾向（eGFR 68）に注意。アスピリン+ワルファリン併用中で出血リスクあり。",
+  "key_risks": [
+    "収縮期血圧 148mmHg（目標130以下）",
+    "eGFR 68 mL/min — 腎機能低下傾向",
+    "アスピリン+ワルファリン併用による出血リスク"
+  ],
+  "urgent_actions": [
+    "降圧薬の用量調整を検討",
+    "腎臓内科への紹介を検討",
+    "NSAID処方は禁忌（消化性潰瘍既往）"
+  ],
+  "medications_count": 3,
+  "latest_vitals": {{
+    "収縮期血圧": "148 mmHg",
+    "HbA1c": "6.7%",
+    "eGFR": "68 mL/min/1.73m²",
+    "LDL-C": "142 mg/dL"
+  }}
+}}"""
+
+    user_content = f"""以下の患者データを分析してサマリを生成してください:
+
+{json.dumps(payload, ensure_ascii=False, indent=2)}"""
+
+    llm = ChatOpenAI(model="gpt-4.1-mini", temperature=0, response_format={"type": "json_object"})
+    prompt = ChatPromptTemplate.from_messages([("system", system), ("human", "{user_content}")])
+    chain = prompt | llm | JsonOutputParser()
+
+    try:
+        result = await asyncio.get_event_loop().run_in_executor(
+            None, chain.invoke, {"user_content": user_content}
+        )
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # ── 静的ファイル配信（SPAフォールバック） ─────────────────────────
 if STATIC_DIR.exists():
     app.mount("/assets", StaticFiles(directory=str(STATIC_DIR / "assets")), name="assets")
@@ -199,5 +262,13 @@ if STATIC_DIR.exists():
     async def spa_fallback(full_path: str):
         index = STATIC_DIR / "index.html"
         if index.exists():
-            return FileResponse(str(index))
+            content = index.read_text(encoding="utf-8")
+            return HTMLResponse(
+                content=content,
+                headers={
+                    "Cache-Control": "no-cache, no-store, must-revalidate",
+                    "Pragma": "no-cache",
+                    "Expires": "0",
+                },
+            )
         return {"error": "Frontend not built"}

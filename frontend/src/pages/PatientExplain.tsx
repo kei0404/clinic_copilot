@@ -1,8 +1,7 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { FALLBACK_COMMUNICATION, FALLBACK_PATIENT_INFO } from "../mock/fallback_data";
+import { useI18n } from "../i18n";
 
-// 実際のアプリではlocalStorageやContextからデータを受け取る
-// MVPではフォールバックデータを使用
 function getPatientCard() {
   try {
     const stored = sessionStorage.getItem("airi_patient_card");
@@ -22,6 +21,7 @@ function getPatientInfo() {
 export function PatientExplain() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { t, toggleLang } = useI18n();
   const patientCard = getPatientCard();
   const patientInfo = getPatientInfo();
 
@@ -34,16 +34,24 @@ export function PatientExplain() {
             <span className="text-white text-base font-black">Ai</span>
           </div>
           <div>
-            <p className="text-xs text-blue-500 font-medium">Airi — 患者説明カード</p>
+            <p className="text-xs text-blue-500 font-medium">Airi — {t("explainTitle")}</p>
             <p className="text-sm font-bold text-slate-700">{patientInfo.name} 様</p>
           </div>
         </div>
-        <button
-          onClick={() => navigate(-1)}
-          className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
-        >
-          ← 医師画面に戻る
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={toggleLang}
+            className="text-xs font-bold bg-white ring-1 ring-slate-200 text-slate-600 px-2.5 py-1 rounded-lg hover:bg-slate-50 transition-all"
+          >
+            {t("langToggle")}
+          </button>
+          <button
+            onClick={() => navigate(-1)}
+            className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
+          >
+            {t("explainBack")}
+          </button>
+        </div>
       </div>
 
       {/* メインカード */}
@@ -63,7 +71,7 @@ export function PatientExplain() {
         <div className="bg-white rounded-3xl p-8 shadow-lg mb-6 fade-in-up">
           <h2 className="text-lg font-black text-slate-700 mb-5 flex items-center gap-2">
             <span className="text-2xl">📝</span>
-            今日の大切なポイント
+            {t("explainGreeting")}
           </h2>
           <div className="space-y-4">
             {patientCard.key_points?.map((point: string, idx: number) => (
@@ -83,7 +91,7 @@ export function PatientExplain() {
         <div className="bg-blue-600 rounded-3xl p-8 shadow-lg mb-6 fade-in-up">
           <h2 className="text-lg font-black text-white mb-3 flex items-center gap-2">
             <span className="text-2xl">📅</span>
-            次のステップ
+            {t("explainNextStep")}
           </h2>
           <p className="text-base md:text-lg text-blue-100 leading-relaxed">
             {patientCard.next_steps}
@@ -95,12 +103,12 @@ export function PatientExplain() {
           onClick={() => navigate(`/patient/${id}/consent`)}
           className="w-full bg-slate-800 text-white text-lg font-bold py-5 rounded-2xl hover:bg-slate-700 active:scale-95 transition-all shadow-lg"
         >
-          ✅ 理解度チェックへ進む
+          {t("explainConsentBtn")}
         </button>
 
         {/* 免責 */}
         <p className="mt-4 text-center text-xs text-slate-400">
-          {patientCard.disclaimer}
+          {t("systemNote")}
         </p>
       </div>
     </div>

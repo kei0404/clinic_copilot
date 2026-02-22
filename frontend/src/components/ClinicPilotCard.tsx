@@ -1,8 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useSmartCardStream } from "../hooks/useSmartCardStream";
 import { RiskGauge } from "./RiskGauge";
 import { RoadmapBullets } from "./RoadmapBullets";
 import { SentinelHUD } from "./SentinelHUD";
+import { useI18n } from "../i18n";
 
 interface ClinicPilotCardProps {
   patientId?: string;
@@ -12,45 +13,61 @@ function SkeletonBlock({ className = "" }: { className?: string }) {
   return <div className={`skeleton rounded-lg ${className}`} />;
 }
 
-export function ClinicPilotCard({ patientId = "P001" }: ClinicPilotCardProps) {
+export function ClinicPilotCard({ patientId: propPatientId }: ClinicPilotCardProps) {
+  const { id: paramId } = useParams<{ id: string }>();
+  const patientId = propPatientId ?? paramId ?? "P001";
   const navigate = useNavigate();
+  const { t, toggleLang } = useI18n();
   const { data, mockPrescribe, dismissSentinel } = useSmartCardStream(patientId);
 
   const { patientInfo, riskAnalysis, communication, sentinelState, sentinelAlert, isLoading, isMockMode, status } = data;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-100 to-blue-50 p-4 md:p-6">
-      {/* EMRオーバーレイ感を演出するラッパー */}
       <div className="max-w-2xl mx-auto">
-        {/* ヘッダー: Airiブランド + モードバッジ */}
+        {/* ヘッダー */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-blue-700 rounded-lg flex items-center justify-center">
               <span className="text-white text-sm font-black">Ai</span>
             </div>
             <div>
-              <span className="text-base font-black text-slate-800">Airi</span>
-              <span className="ml-1.5 text-xs text-slate-400">Smart Layer v2.0</span>
+              <span className="text-base font-black text-slate-800">{t("appName")}</span>
+              <span className="ml-1.5 text-xs text-slate-400">{t("appSubtitle")}</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
             {isMockMode && (
               <span className="text-xs bg-amber-100 text-amber-700 ring-1 ring-amber-300 px-2 py-0.5 rounded-full font-medium">
-                📦 静的モックモード
+                {t("mockMode")}
               </span>
             )}
             {isLoading && status && (
               <span className="text-xs bg-blue-100 text-blue-700 ring-1 ring-blue-300 px-2 py-1 rounded-full font-medium animate-pulse">
-                ⚡ {status.message}
+                {t("generating")} {status.message}
               </span>
             )}
             {!isLoading && (
               <span className="text-xs bg-green-100 text-green-700 ring-1 ring-green-300 px-2 py-0.5 rounded-full font-medium">
-                ✓ 生成完了
+                {t("generationDone")}
               </span>
             )}
+            <button
+              onClick={toggleLang}
+              className="text-xs font-bold bg-white ring-1 ring-slate-200 text-slate-600 px-2.5 py-1 rounded-lg hover:bg-slate-50 transition-all"
+            >
+              {t("langToggle")}
+            </button>
           </div>
         </div>
+
+        {/* 患者リストに戻るボタン */}
+        <button
+          onClick={() => navigate("/")}
+          className="mb-3 text-xs text-blue-600 hover:text-blue-800 font-medium transition-colors"
+        >
+          {t("backToSelect")}
+        </button>
 
         {/* 患者情報ヘッダー */}
         {patientInfo ? (
@@ -64,14 +81,15 @@ export function ClinicPilotCard({ patientId = "P001" }: ClinicPilotCardProps) {
                   </span>
                 </div>
                 <p className="text-sm text-slate-500 mt-0.5">
-                  {patientInfo.age}歳 / {patientInfo.sex === "male" ? "男性" : "女性"} —{" "}
+                  {patientInfo.age}歳 / 
+                  {patientInfo.sex === "male" ? t("male") : t("female")} —{" "}
                   {patientInfo.chief_complaint}
                 </p>
               </div>
               <div className="text-right">
                 {patientInfo.allergies?.length > 0 && (
                   <span className="text-xs bg-red-50 text-red-600 ring-1 ring-red-200 px-2 py-1 rounded-full font-medium">
-                    ⚠ アレルギー: {patientInfo.allergies[0].substance}
+                    {t("allergyLabel")}: {patientInfo.allergies[0].substance}
                   </span>
                 )}
               </div>
@@ -84,11 +102,11 @@ export function ClinicPilotCard({ patientId = "P001" }: ClinicPilotCardProps) {
           </div>
         )}
 
-        {/* [HEADER] Risk Gauge */}
+        {/* Risk Gauge */}
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">
-              HEADER — Risk Gauge
+              {t("headerRisk")}
             </span>
           </div>
           {riskAnalysis ? (
@@ -109,11 +127,11 @@ export function ClinicPilotCard({ patientId = "P001" }: ClinicPilotCardProps) {
           )}
         </div>
 
-        {/* [BODY] Clinical Roadmap */}
+        {/* Clinical Roadmap */}
         <div className="mb-4">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wide">
-              BODY — Clinical Roadmap (MedGen)
+              {t("bodyRoadmap")}
             </span>
           </div>
           {communication ? (
@@ -134,7 +152,7 @@ export function ClinicPilotCard({ patientId = "P001" }: ClinicPilotCardProps) {
           )}
         </div>
 
-        {/* [HUD] Sentinel Alert */}
+        {/* Sentinel HUD */}
         <div className="mb-4">
           <SentinelHUD
             state={sentinelState}
@@ -151,20 +169,20 @@ export function ClinicPilotCard({ patientId = "P001" }: ClinicPilotCardProps) {
             onClick={() => mockPrescribe("イブプロフェン")}
             className="flex-1 bg-slate-800 text-white text-sm font-bold py-3 px-4 rounded-xl hover:bg-slate-700 active:scale-95 transition-all"
           >
-            💊 Mock Prescribe（NSAID）
+            {t("btnMockPrescribe")}
           </button>
           <button
             onClick={() => navigate(`/patient/${patientId}/explain`)}
             disabled={!communication}
             className="flex-1 bg-blue-600 text-white text-sm font-bold py-3 px-4 rounded-xl hover:bg-blue-500 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            📋 患者説明画面へ
+            {t("btnPatientExplain")}
           </button>
         </div>
 
-        {/* 免責表示 */}
+        {/* 免責 */}
         <p className="mt-4 text-center text-xs text-slate-400 leading-relaxed">
-          ⚠ 本システムの情報は参考目的です。最終判断は医療者が行ってください。
+          {t("disclaimer")}
         </p>
       </div>
     </div>

@@ -1,23 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
-const QUESTIONS = [
-  {
-    id: "q1",
-    question: "今日の診察で、血圧についての説明は理解できましたか？",
-    options: ["よく理解できた", "だいたい理解できた", "少し分からなかった", "よく分からなかった"],
-  },
-  {
-    id: "q2",
-    question: "次回の受診時期について、分かりましたか？",
-    options: ["はい、分かりました", "だいたい分かりました", "少し不安です", "分かりませんでした"],
-  },
-  {
-    id: "q3",
-    question: "お薬の飲み方について、理解できましたか？",
-    options: ["よく理解できた", "だいたい理解できた", "少し不安がある", "分からなかった"],
-  },
-];
+import { useI18n } from "../i18n";
 
 interface ConsentResult {
   understanding_score: number;
@@ -30,10 +13,30 @@ interface ConsentResult {
 export function ConsentLens() {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
+  const { t, toggleLang } = useI18n();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [freeText, setFreeText] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [result, setResult] = useState<ConsentResult | null>(null);
+
+  // 翻訳キーを使った質問・選択肢の定義
+  const QUESTIONS = [
+    {
+      id: "q1",
+      question: t("consentQ1"),
+      options: [t("consentA1_1"), t("consentA1_2"), t("consentA1_3"), t("consentA1_4")],
+    },
+    {
+      id: "q2",
+      question: t("consentQ2"),
+      options: [t("consentA2_1"), t("consentA2_2"), t("consentA2_3"), t("consentA2_4")],
+    },
+    {
+      id: "q3",
+      question: t("consentQ3"),
+      options: [t("consentA3_1"), t("consentA3_2"), t("consentA3_3"), t("consentA3_4")],
+    },
+  ];
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -55,7 +58,6 @@ export function ConsentLens() {
       const data = await res.json();
       setResult(data);
     } catch {
-      // フォールバック
       setResult({
         understanding_score: 70,
         gaps: [
@@ -77,20 +79,28 @@ export function ConsentLens() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 to-teal-100 p-6 md:p-10">
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-10 h-10 bg-blue-700 rounded-xl flex items-center justify-center">
-              <span className="text-white text-base font-black">Ai</span>
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-blue-700 rounded-xl flex items-center justify-center">
+                <span className="text-white text-base font-black">Ai</span>
+              </div>
+              <div>
+                <p className="text-xs text-blue-500 font-medium">Airi — Consent-Lens</p>
+                <p className="text-sm font-bold text-slate-700">{t("consentResultTitle")}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-blue-500 font-medium">Airi — Consent-Lens 結果</p>
-              <p className="text-sm font-bold text-slate-700">理解度チェック完了</p>
-            </div>
+            <button
+              onClick={toggleLang}
+              className="text-xs font-bold bg-white ring-1 ring-slate-200 text-slate-600 px-2.5 py-1 rounded-lg hover:bg-slate-50 transition-all"
+            >
+              {t("langToggle")}
+            </button>
           </div>
 
           {/* 理解度スコア */}
           <div className="bg-white rounded-3xl p-8 shadow-lg mb-6 fade-in-up">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-black text-slate-700">理解度スコア</h2>
+              <h2 className="text-lg font-black text-slate-700">{t("consentScore")}</h2>
               <span
                 className={`text-3xl font-black ${
                   result.understanding_score >= 80
@@ -116,7 +126,7 @@ export function ConsentLens() {
               />
             </div>
             <p className="mt-2 text-sm text-slate-500">
-              感情状態: <span className="font-medium text-slate-700">{result.emotional_state}</span>
+              {t("consentEmotional")}: <span className="font-medium text-slate-700">{result.emotional_state}</span>
             </p>
           </div>
 
@@ -124,7 +134,7 @@ export function ConsentLens() {
           {result.re_explanation_needed?.length > 0 && (
             <div className="bg-amber-50 rounded-3xl p-8 shadow-lg mb-6 ring-1 ring-amber-200 fade-in-up">
               <h2 className="text-base font-black text-amber-800 mb-4 flex items-center gap-2">
-                <span>⚠</span> 医師への再説明推奨事項
+                <span>⚠</span> {t("consentReExplain")}
               </h2>
               <ul className="space-y-2">
                 {result.re_explanation_needed.map((item, idx) => (
@@ -143,7 +153,7 @@ export function ConsentLens() {
           {/* 理解ギャップ */}
           {result.gaps?.length > 0 && (
             <div className="bg-white rounded-3xl p-8 shadow-lg mb-6 fade-in-up">
-              <h2 className="text-base font-black text-slate-700 mb-4">理解ギャップの詳細</h2>
+              <h2 className="text-base font-black text-slate-700 mb-4">{t("consentGaps")}</h2>
               <div className="space-y-3">
                 {result.gaps.map((gap, idx) => (
                   <div key={idx} className="flex items-start gap-3">
@@ -154,7 +164,7 @@ export function ConsentLens() {
                           : "bg-amber-100 text-amber-600"
                       }`}
                     >
-                      {gap.priority === "high" ? "高" : "中"}
+                      {gap.priority === "high" ? t("consentPriorityHigh") : t("consentPriorityMedium")}
                     </span>
                     <div>
                       <p className="text-sm font-bold text-slate-700">{gap.topic}</p>
@@ -170,12 +180,10 @@ export function ConsentLens() {
             onClick={() => navigate("/")}
             className="w-full bg-blue-600 text-white text-base font-bold py-4 rounded-2xl hover:bg-blue-500 active:scale-95 transition-all"
           >
-            ← Smart Cardに戻る
+            {t("consentBack")}
           </button>
 
-          <p className="mt-4 text-center text-xs text-slate-400">
-            ⚠ 本システムの情報は参考目的です。最終判断は医療者が行ってください。
-          </p>
+          <p className="mt-4 text-center text-xs text-slate-400">{t("systemNote")}</p>
         </div>
       </div>
     );
@@ -184,29 +192,33 @@ export function ConsentLens() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6 md:p-10">
       <div className="max-w-2xl mx-auto">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-10 h-10 bg-blue-700 rounded-xl flex items-center justify-center">
-            <span className="text-white text-base font-black">Ai</span>
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-blue-700 rounded-xl flex items-center justify-center">
+              <span className="text-white text-base font-black">Ai</span>
+            </div>
+            <div>
+              <p className="text-xs text-blue-500 font-medium">Airi — Consent-Lens</p>
+              <p className="text-sm font-bold text-slate-700">{t("consentTitle")}</p>
+            </div>
           </div>
-          <div>
-            <p className="text-xs text-blue-500 font-medium">Airi — Consent-Lens</p>
-            <p className="text-sm font-bold text-slate-700">理解度チェック</p>
-          </div>
+          <button
+            onClick={toggleLang}
+            className="text-xs font-bold bg-white ring-1 ring-slate-200 text-slate-600 px-2.5 py-1 rounded-lg hover:bg-slate-50 transition-all"
+          >
+            {t("langToggle")}
+          </button>
         </div>
 
         <div className="bg-white rounded-3xl p-8 shadow-lg mb-6">
-          <h1 className="text-xl font-black text-slate-800 mb-2">今日の説明について教えてください</h1>
-          <p className="text-sm text-slate-500 mb-6">
-            正直に答えていただくことで、より良いサポートができます。
-          </p>
+          <h1 className="text-xl font-black text-slate-800 mb-2">{t("consentSubtitle")}</h1>
+          <p className="text-sm text-slate-500 mb-6">{t("consentNote")}</p>
 
           {/* 選択式問題 */}
           <div className="space-y-6">
-            {QUESTIONS.map((q, idx) => (
+            {QUESTIONS.map((q) => (
               <div key={q.id}>
-                <p className="text-base font-bold text-slate-700 mb-3">
-                  {idx + 1}. {q.question}
-                </p>
+                <p className="text-base font-bold text-slate-700 mb-3">{q.question}</p>
                 <div className="grid grid-cols-1 gap-2">
                   {q.options.map((opt) => (
                     <button
@@ -229,12 +241,12 @@ export function ConsentLens() {
           {/* 自由記述 */}
           <div className="mt-6">
             <label className="block text-base font-bold text-slate-700 mb-2">
-              その他、気になることや不安なことがあれば教えてください（任意）
+              {t("consentFreeText")}
             </label>
             <textarea
               value={freeText}
               onChange={(e) => setFreeText(e.target.value)}
-              placeholder="例：薬の副作用が心配です、次の検査がいつか忘れました..."
+              placeholder={t("consentFreeTextPlaceholder")}
               className="w-full h-24 text-sm p-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:outline-none resize-none text-slate-700 placeholder-slate-400"
             />
           </div>
@@ -245,12 +257,10 @@ export function ConsentLens() {
           disabled={!allAnswered || isSubmitting}
           className="w-full bg-blue-600 text-white text-base font-bold py-4 rounded-2xl hover:bg-blue-500 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {isSubmitting ? "分析中..." : "✅ 送信して結果を見る"}
+          {isSubmitting ? "分析中..." : t("consentSubmit")}
         </button>
 
-        <p className="mt-4 text-center text-xs text-slate-400">
-          ⚠ 本システムの情報は参考目的です。最終判断は医療者が行ってください。
-        </p>
+        <p className="mt-4 text-center text-xs text-slate-400">{t("systemNote")}</p>
       </div>
     </div>
   );

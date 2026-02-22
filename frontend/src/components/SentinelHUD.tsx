@@ -1,4 +1,5 @@
 import type { SentinelState } from "../hooks/useSmartCardStream";
+import { useI18n } from "../i18n";
 
 interface SentinelHUDProps {
   state: SentinelState;
@@ -15,7 +16,8 @@ export function SentinelHUD({
   sourceDate,
   onDismiss,
 }: SentinelHUDProps) {
-  // Dormant: 完全非表示（DOMにボーダーすら残さない）
+  const { t } = useI18n();
+
   if (state === "dormant") return null;
 
   const isRed = state === "red";
@@ -32,27 +34,15 @@ export function SentinelHUD({
         <div className="flex items-start gap-3">
           <span className="text-2xl flex-shrink-0">{isRed ? "🔴" : "🟡"}</span>
           <div>
-            <p
-              className={`text-sm font-bold leading-snug ${
-                isRed ? "text-white" : "text-amber-900"
-              }`}
-            >
-              {isRed ? "安全警告" : "注意"}
+            <p className={`text-sm font-bold leading-snug ${isRed ? "text-white" : "text-amber-900"}`}>
+              {isRed ? t("sentinelRedTitle") : t("sentinelYellowTitle")}
             </p>
-            <p
-              className={`mt-1 text-xs leading-relaxed ${
-                isRed ? "text-red-100" : "text-amber-800"
-              }`}
-            >
+            <p className={`mt-1 text-xs leading-relaxed ${isRed ? "text-red-100" : "text-amber-800"}`}>
               {alertMessage}
             </p>
             {sourceInstitution && (
-              <p
-                className={`mt-1.5 text-xs font-medium ${
-                  isRed ? "text-red-200" : "text-amber-600"
-                }`}
-              >
-                出典: {sourceInstitution}
+              <p className={`mt-1.5 text-xs font-medium ${isRed ? "text-red-200" : "text-amber-600"}`}>
+                {t("sentinelSource")}: {sourceInstitution}
                 {sourceDate && ` / ${sourceDate}`}
               </p>
             )}
@@ -66,7 +56,7 @@ export function SentinelHUD({
               : "bg-amber-200 text-amber-800 hover:bg-amber-300"
           }`}
         >
-          確認済み
+          {t("sentinelDismiss")}
         </button>
       </div>
     </div>

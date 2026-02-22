@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n";
 
 interface EvidencePoint {
   institution: string;
@@ -29,24 +30,9 @@ interface RiskGaugeProps {
 }
 
 const RISK_COLORS: Record<string, { bg: string; text: string; ring: string; bar: string }> = {
-  High: {
-    bg: "bg-red-50",
-    text: "text-red-700",
-    ring: "ring-red-200",
-    bar: "bg-red-500",
-  },
-  Medium: {
-    bg: "bg-amber-50",
-    text: "text-amber-700",
-    ring: "ring-amber-200",
-    bar: "bg-amber-500",
-  },
-  Low: {
-    bg: "bg-green-50",
-    text: "text-green-700",
-    ring: "ring-green-200",
-    bar: "bg-green-500",
-  },
+  High: { bg: "bg-red-50", text: "text-red-700", ring: "ring-red-200", bar: "bg-red-500" },
+  Medium: { bg: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-200", bar: "bg-amber-500" },
+  Low: { bg: "bg-green-50", text: "text-green-700", ring: "ring-green-200", bar: "bg-green-500" },
 };
 
 export function RiskGauge({
@@ -58,28 +44,26 @@ export function RiskGauge({
   causalSummary,
 }: RiskGaugeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const { t } = useI18n();
   const colors = RISK_COLORS[riskScore] ?? RISK_COLORS.Medium;
+
+  const riskLabel =
+    riskScore === "High" ? t("riskHigh") : riskScore === "Medium" ? t("riskMedium") : t("riskLow");
 
   return (
     <div className={`rounded-xl p-4 ${colors.bg} ring-1 ${colors.ring} fade-in-up`}>
       {/* メインリスクスコア */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
-              ModAstera リスクエンジン
-            </span>
-            <span className="text-lg font-bold text-slate-800">{riskCategory}</span>
-          </div>
+        <div className="flex flex-col">
+          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+            ModAstera Risk Engine
+          </span>
+          <span className="text-lg font-bold text-slate-800">{riskCategory}</span>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <div className={`text-3xl font-black ${colors.text}`}>{riskPercentage}%</div>
-            <div
-              className={`text-xs font-bold px-2 py-0.5 rounded-full ${colors.bg} ${colors.text} ring-1 ${colors.ring}`}
-            >
-              {riskScore === "High" ? "高リスク" : riskScore === "Medium" ? "中リスク" : "低リスク"}
-            </div>
+        <div className="text-right">
+          <div className={`text-3xl font-black ${colors.text}`}>{riskPercentage}%</div>
+          <div className={`text-xs font-bold px-2 py-0.5 rounded-full ${colors.bg} ${colors.text} ring-1 ${colors.ring}`}>
+            {riskLabel}
           </div>
         </div>
       </div>
@@ -101,10 +85,7 @@ export function RiskGauge({
           {secondaryRisks.map((r) => {
             const c = RISK_COLORS[r.score] ?? RISK_COLORS.Medium;
             return (
-              <span
-                key={r.category}
-                className={`text-xs px-2 py-1 rounded-full ${c.bg} ${c.text} ring-1 ${c.ring}`}
-              >
+              <span key={r.category} className={`text-xs px-2 py-1 rounded-full ${c.bg} ${c.text} ring-1 ${c.ring}`}>
                 {r.category}: {r.percentage}%
               </span>
             );
@@ -118,7 +99,7 @@ export function RiskGauge({
         className={`mt-3 flex items-center gap-1 text-xs font-semibold ${colors.text} hover:opacity-70 transition-opacity`}
       >
         <span className="text-sm">{isExpanded ? "▾" : "▸"}</span>
-        Evidence Path（根拠データ）を{isExpanded ? "閉じる" : "展開する"}
+        {isExpanded ? t("hideEvidence") : t("showEvidence")}
       </button>
 
       {/* Evidence Path 展開 */}
@@ -128,13 +109,11 @@ export function RiskGauge({
             <div key={idx} className="bg-white/70 rounded-lg p-3 ring-1 ring-white">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm font-bold text-slate-700">{item.metric}</span>
-                <span
-                  className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                    item.trend.includes("上昇")
-                      ? "bg-red-100 text-red-600"
-                      : "bg-blue-100 text-blue-600"
-                  }`}
-                >
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
+                  item.trend.includes("上昇") || item.trend.toLowerCase().includes("rising")
+                    ? "bg-red-100 text-red-600"
+                    : "bg-blue-100 text-blue-600"
+                }`}>
                   {item.trend}
                 </span>
               </div>

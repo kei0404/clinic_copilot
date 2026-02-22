@@ -1,0 +1,41 @@
+{
+  "patient_id": "P002",
+  "name": "山田花子",
+  "age": 52,
+  "sex": "female",
+  "insurance_type": "employee_health",
+  "chief_complaint": "動悸・息切れ",
+  "personality_type": "detail_oriented",
+  "allergies": [],
+  "prescriptions": [
+    { "drug": "メトプロロール", "dose": "25mg", "frequency": "1日2回", "institution": "山田クリニック", "date": "2025-05-10" },
+    { "drug": "エナラプリル", "dose": "5mg", "frequency": "1日1回", "institution": "市立病院", "date": "2025-04-20" }
+  ],
+  "disease_history": [
+    { "disease": "心房細動", "icd10": "I48", "institution": "市立病院", "diagnosed": "2024-09-01", "status": "ongoing" },
+    { "disease": "高血圧", "icd10": "I10", "institution": "山田クリニック", "diagnosed": "2021-03-15", "status": "ongoing" }
+  ],
+  "test_results": [
+    { "metric": "収縮期血圧", "unit": "mmHg", "value": 138, "institution": "山田クリニック", "date": "2025-05-10" },
+    { "metric": "HbA1c", "unit": "%", "value": 5.8, "institution": "市立病院", "date": "2025-04-20" },
+    { "metric": "eGFR", "unit": "mL/min/1.73m²", "value": 78, "institution": "山田クリニック", "date": "2025-05-10" },
+    { "metric": "LDL-C", "unit": "mg/dL", "value": 118, "institution": "山田クリニック", "date": "2025-05-10" },
+    { "metric": "BNP", "unit": "pg/mL", "value": 145, "institution": "市立病院", "date": "2025-04-20" }
+  ],
+  "discharge_summary": {
+    "institution": "市立病院",
+    "date": "2025-01-20",
+    "clinical_intent": "心房細動管理（心拍数コントロール目標60-80bpm）、血圧管理継続（目標130/80mmHg以下）",
+    "follow_up_plan": "2ヶ月後に心電図・血液検査実施。必要に応じて抗凝固療法の導入を検討。"
+  },
+  "sentinel_triggers": {
+    "ddi_risk": {
+      "drug_a": "メトプロロール",
+      "drug_b": "エナラプリル",
+      "risk": "過度の血圧低下リスク",
+      "severity": "yellow",
+      "source": "山田クリニック処方記録, 2025年5月",
+      "note": "Sentinel Yellow発火用"
+    }
+  }
+}

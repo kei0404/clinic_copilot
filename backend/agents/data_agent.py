@@ -19,6 +19,25 @@ def load_patient(patient_id: str) -> dict[str, Any]:
     return _normalize(raw)
 
 
+def load_patient_list() -> list[dict]:
+    """利用可能な全患者の基本情報リストを返す"""
+    patients = []
+    for path in sorted(MOCK_DATA_DIR.glob("patient_*.json")):
+        try:
+            with open(path, encoding="utf-8") as f:
+                raw = json.load(f)
+            patients.append({
+                "patient_id": raw["patient_id"],
+                "name": raw["name"],
+                "age": raw["age"],
+                "sex": raw["sex"],
+                "chief_complaint": raw.get("chief_complaint", ""),
+            })
+        except Exception:
+            pass
+    return patients
+
+
 def _normalize(raw: dict) -> dict:
     """PatientInputPayload標準スキーマに整形"""
     return {
